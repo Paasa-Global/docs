@@ -1,0 +1,23 @@
+name: Request review
+
+# Asks vikas-vimal-paasa to review every PR. Notify only: code owner rules
+# still decide who must approve. Does not check out or run PR code.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  request-review:
+    if: github.event.pull_request.draft == false && github.event.pull_request.user.login != 'vikas-vimal-paasa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api -X POST "repos/$REPO/pulls/$PR_NUMBER/requested_reviewers" -f "reviewers[]=vikas-vimal-paasa" --silent
